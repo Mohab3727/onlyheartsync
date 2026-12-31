@@ -10,7 +10,7 @@ type AccountData = {
   user: User;
   stats: { conversations: number; messages: number };
   blocked: { slug: string; name: string; avatarUrl: string; tagline: string; blockedAt: string }[];
-  reports: { id: string; slug: string; name: string; category: string; status: string; createdAt: string }[];
+  reports: { id: string; reference?: string; slug: string; name: string; category: string; status: string; createdAt: string }[];
 };
 
 type Notice = { tone: 'ok' | 'warn'; text: string } | null;
@@ -56,7 +56,7 @@ export default function Account() {
     if (pw.next !== pw.confirm) { setPwError('New passwords do not match.'); return; }
     setPwBusy(true);
     try {
-      await api('/api/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }) });
+      await api('/api/auth/password', { method: 'POST', body: JSON.stringify({ currentPassword: pw.current, newPassword: pw.next }) });
       setShowPw(false); setPw({ current: '', next: '', confirm: '' });
       setNotice({ tone: 'ok', text: 'Password changed. Other sessions were signed out.' });
     } catch (e: any) { setPwError(e.message || 'Could not change your password.'); }
@@ -158,11 +158,7 @@ export default function Account() {
                 {assurance.expiresAt && <div><dt>Document expiry</dt><dd>{new Date(assurance.expiresAt).toLocaleDateString()}</dd></div>}
               </dl>
               <p className="muted small">We store only this result — never your document image or full date of birth.</p>
-              <button className="btn btn-sm btn-outline" onClick={async () => {
-                const r = await api<{ user: User }>('/api/auth/age-assurance', { method: 'POST', body: JSON.stringify({} ) }).catch(() => null);
-                await refresh();
-                if (!r) setNotice({ tone: 'warn', text: 'Re-verification needs your document again.' });
-              }}>Re-verify</button>
+              <Link to="/messages" className="btn btn-sm btn-outline">Open messages</Link>
             </>
           ) : (
             <>
@@ -210,7 +206,7 @@ export default function Account() {
                 <li key={r.id}>
                   <div>
                     <strong>{r.name}</strong> · <span className="muted">{r.category.replace(/_/g, ' ')}</span>
-                    <div className="muted small">Ref #{r.id} · {new Date(r.createdAt).toLocaleDateString()}</div>
+                    <div className="muted small">Ref #{(r.reference || r.id).toUpperCase()} · {new Date(r.createdAt).toLocaleDateString()}</div>
                   </div>
                   <span className={`status-pill ${r.status === 'closed' ? 'ok' : 'pending'}`}>{r.status === 'closed' ? 'Reviewed' : 'Received'}</span>
                 </li>

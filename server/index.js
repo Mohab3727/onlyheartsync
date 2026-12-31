@@ -267,6 +267,76 @@ app.delete('/api/auth/account', requireUser, (req, res) => {
   if (!verifyPassword(String(password || ''), req.user.passwordSalt, req.user.passwordHash)) {
     return res.status(403).json({ error: 'Password confirmation failed.' });
   }
+  return purgeAccount(req, res);
+});
+
+// ── Account overview, export and confirmed deletion ──────────────────────────
+app.get('/api/account', requireUser, (req, res) => {
+  const threads = userThreads(req.user.id);
+  const messageCount = threads.reduce((n, t) => n + threadMessages(t.id).length, 0);
+  const blocked = Object.values(db.blocks)
+    .filter((b) => b.userId === req.user.id)
+    .map((b) => {
+      const p = personaBySlug(b.slug);
+      return {
+        slug: b.slug,
+        blockedAt: b.blockedAt,
+        name: p ? p.name : b.slug,
+        tagline: p ? p.tagline : '',
+        avatarUrl: `/api/avatars/${b.slug}.svg`
+      };
+    });
+  const reports = db.reports
+    .filter((r) => r.userId === req.user.id)
+    .slice().reverse()
+    .map((r) => {
+      const p = personaBySlug(r.personaSlug);
+      return {
+        id: r.id,
+        reference: r.reference,
+        slug: r.personaSlug,
+        name: p ? p.name : r.personaSlug,
+        category: r.category,
+        status: r.status,
+        createdAt: r.createdAt
+      };
+    });
+  res.json({
+    user: publicUser(req.user),
+    stats: { conversations: threads.length, messages: messageCount },
+    blocked,
+    reports
+  });
+});
+
+app.get('/api/account/export', requireUser, (req, res) => {
+  const conversations = userThreads(req.user.id).map((t) => ({
+    id: t.id,
+    personaSlug: t.personaSlug,
+    characterName: personaBySlug(t.personaSlug)?.name || t.personaSlug,
+    createdAt: t.createdAt,
+    updatedAt: t.updatedAt,
+    messages: threadMessages(t.id).map((m) => ({
+      role: m.role,
+      content: m.content,
+      createdAt: m.createdAt,
+      engine: m.engine || null
+    })),
+    memory: db.memories[t.id] || null
+  }));
+  const blocks = Object.values(db.blocks).filter((b) => b.userId === req.user.id).map((b) => ({ ...b }));
+  const reports = db.reports.filter((r) => r.userId === req.user.id).map((r) => ({ ...r }));
+  res.json({ exportedAt: new Date().toISOString(), account: publicUser(req.user), conversations, blocks, reports });
+});
+
+app.delete('/api/account', requireUser, (req, res) => {
+  if (req.body?.confirm !== 'DELETE') {
+    return res.status(400).json({ error: 'Type DELETE to confirm account deletion.' });
+  }
+  return purgeAccount(req, res);
+});
+
+function purgeAccount(req, res) {
   const userId = req.user.id;
   for (const t of Object.values(db.threads)) {
     if (t.userId === userId) {
@@ -276,12 +346,13 @@ app.delete('/api/auth/account', requireUser, (req, res) => {
     }
   }
   for (const key of Object.keys(db.blocks)) if (key.startsWith(`${userId}:`)) delete db.blocks[key];
+  db.reports = db.reports.filter((r) => r.userId !== userId);
   delete db.users[userId];
   destroyAllSessionsFor(userId);
   save();
   clearSession(req, res);
   res.json({ ok: true });
-});
+}
 
 app.post('/api/auth/age-assurance', requireUser, (req, res) => {
   const limit = rateLimit(`age:${req.user.id}`, 10, 60 * 60 * 1000);

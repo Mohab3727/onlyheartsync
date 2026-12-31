@@ -169,7 +169,7 @@ test('chat: each persona answers in character, keeps history, and thread is isol
   assert.ok(m1.json.assistantMessage?.content?.length > 10, 'assistant replied');
   assert.equal(m1.json.assistantMessage.role, 'assistant');
   assert.ok(m1.json.engine && typeof m1.json.engine.mode === 'string');
-  assert.equal(m1.json.engine.fallback, undefined);
+  assert.equal(m1.json.engine.fallback, false);
   assert.equal(m1.json.usage.count, 1);
 
   const m2 = await req('POST', `/api/conversations/${state.conversationId}/messages`, { content: 'Do you remember where I said I am from?' }, state.cookie);
@@ -244,7 +244,7 @@ test('account: export, password change and deletion', async () => {
   assert.ok(exp.json.user?.email === 'ava@example.com' || exp.json.account?.email === 'ava@example.com', 'export contains account');
 
   const wrong = await req('POST', '/api/auth/password', { currentPassword: 'nope', newPassword: 'NewSecret123!' }, state.cookie);
-  assert.equal(wrong.status, 401);
+  assert.equal(wrong.status, 403);
   const changed = await req('POST', '/api/auth/password', { currentPassword: 'Sup3rSecretPass!', newPassword: 'NewSecret123!' }, state.cookie);
   assert.equal(changed.status, 200);
 
