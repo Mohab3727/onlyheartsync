@@ -10,7 +10,7 @@ import { renderPortrait } from './avatars.js';
 import {
   createUser, publicUser, createSession, clearSession, currentUser, destroyAllSessionsFor,
   requireUser, requireAgeVerified, rateLimit, validateEmail, validatePassword, verifyPassword,
-  validateAgeAssurance, recordAgeAssurance
+  validateAgeAssurance, recordAgeAssurance, hashPassword
 } from './auth.js';
 import { engineInfo, generateReply, extractMemory } from './ai.js';
 import {
@@ -253,7 +253,6 @@ app.post('/api/auth/password', requireUser, (req, res) => {
   }
   const pwError = validatePassword(newPassword);
   if (pwError) return res.status(400).json({ error: pwError });
-  const { hashPassword } = authHelpers;
   const { salt, hash } = hashPassword(newPassword);
   req.user.passwordSalt = salt;
   req.user.passwordHash = hash;
@@ -293,8 +292,6 @@ app.post('/api/auth/age-assurance', requireUser, (req, res) => {
   recordEvent('age_assurance', { userId: req.user.id, level: 'document-assisted', documentType: req.body.documentType });
   res.json({ user: publicUser(req.user) });
 });
-
-const authHelpers = await import('./auth.js');
 
 // ── Conversations ────────────────────────────────────────────────────────────
 app.get('/api/conversations', requireAgeVerified, (req, res) => {
