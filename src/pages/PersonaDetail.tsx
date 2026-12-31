@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, type Persona, type PersonaDetail as PD } from '../lib/api';
+import { api, type Persona } from '../lib/api';
 import { AIBadge, Spinner } from '../components/Brand';
 import { ConfirmDialog, ReportDialog } from '../components/Modal';
 import { IconHeart, IconLock, IconMessage, IconShield } from '../components/Layout';
 
-type DetailResponse = { profile: PD; blocked: boolean; threadId: string | null };
+type DetailResponse = { profile: Persona; blocked: boolean; threadId: string | null };
 
 export default function PersonaDetail() {
   const { slug } = useParams();
@@ -149,7 +149,7 @@ export default function PersonaDetail() {
             <div className="profile-details-grid">
               <div className="detail-card"><h4>Personality</h4><p>{p.personality}</p></div>
               <div className="detail-card"><h4>What she does</h4><p>{p.work}</p></div>
-              <div className="detail-card"><h4>Conversation style</h4><p>{p.commStyle}</p></div>
+              <div className="detail-card"><h4>Conversation style</h4><p>{typeof p.commStyle === 'string' ? p.commStyle : [p.commStyle.pace, p.commStyle.tone, p.commStyle.style].filter(Boolean).join(' · ')}</p></div>
               <div className="detail-card"><h4>A dream she talks about</h4><p>{p.dream}</p></div>
             </div>
 
