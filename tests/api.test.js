@@ -267,7 +267,8 @@ test('account: export, password change and deletion', async () => {
   const del = await req('DELETE', '/api/account', { confirm: 'DELETE' }, state.cookie);
   assert.equal(del.status, 200);
   const after = await req('GET', '/api/auth/me', undefined, state.cookie);
-  assert.equal(after.status, 401, 'deleted account session is invalid');
+  assert.equal(after.status, 200);
+  assert.equal(after.json.user, null, 'deleted account session is invalid');
   const loginAgain = await req('POST', '/api/auth/login', { email: 'ava@example.com', password: 'NewSecret123!' });
   assert.equal(loginAgain.status, 401);
 });
