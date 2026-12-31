@@ -186,6 +186,16 @@ test('chat: each persona answers in character, keeps history, and thread is isol
   const reg2 = await req('POST', '/api/auth/register', { email: 'noah@example.com', password: 'An0therSecret!', displayName: 'Noah', ageConfirmed: true });
   assert.equal(reg2.status, 201);
   state.secondUserCookie = pickCookie(reg2.setCookie);
+  // An account without age assurance is refused before ownership is considered.
+  const peekUnverified = await req('GET', `/api/conversations/${state.conversationId}`, undefined, state.secondUserCookie);
+  assert.equal(peekUnverified.status, 403);
+  assert.equal(peekUnverified.json.code, 'AGE_ASSURANCE_REQUIRED');
+  // Even a fully verified second account cannot read the first account's thread.
+  const assure2 = await req('POST', '/api/auth/age-assurance', {
+    dob: '1991-03-14', legalName: 'Noah Tester', documentType: 'passport',
+    documentExpiry: '2034-01-01', documentFingerprint: crypto.randomBytes(32).toString('hex'), documentImageVerified: true, attested: true
+  }, state.secondUserCookie);
+  assert.equal(assure2.status, 200);
   const peek = await req('GET', `/api/conversations/${state.conversationId}`, undefined, state.secondUserCookie);
   assert.equal(peek.status, 404);
   const unauthed = await req('GET', `/api/conversations/${state.conversationId}`);
@@ -252,7 +262,9 @@ test('account: export, password change and deletion', async () => {
   assert.equal(relogin.status, 200);
   state.cookie = pickCookie(relogin.setCookie);
 
-  const del = await req('DELETE', '/api/auth/account', { confirm: 'DELETE' }, state.cookie);
+  const unconfirmed = await req('DELETE', '/api/account', {}, state.cookie);
+  assert.equal(unconfirmed.status, 400);
+  const del = await req('DELETE', '/api/account', { confirm: 'DELETE' }, state.cookie);
   assert.equal(del.status, 200);
   const after = await req('GET', '/api/auth/me', undefined, state.cookie);
   assert.equal(after.status, 401, 'deleted account session is invalid');
