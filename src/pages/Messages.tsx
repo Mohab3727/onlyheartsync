@@ -91,9 +91,9 @@ export default function Messages() {
         body: JSON.stringify({ content })
       });
       setMessages((m) => [...m.filter((x) => x.id !== temp.id), r.userMessage, r.assistantMessage]);
-      setList((prev) => prev?.map((c) => c.id === id
+      setList((prev) => (prev ? prev.map((c) => c.id === id
         ? { ...c, updatedAt: r.assistantMessage.createdAt, messageCount: c.messageCount + 2, unread: 0, lastMessage: { role: 'assistant', content: r.assistantMessage.content, createdAt: r.assistantMessage.createdAt } }
-        : c));
+        : c) : prev));
       if (r.usage?.limit != null) {
         const left = Math.max(0, r.usage.limit - r.usage.count);
         if (left <= 5) setBanner(`You have ${left} message${left === 1 ? '' : 's'} left today on your current plan.`);

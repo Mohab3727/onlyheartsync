@@ -96,7 +96,6 @@ const PAGES: Record<string, { title: string; eyebrow: string; updated: string; b
 export default function Legal({ kind }: { kind: string }) {
   const key = kind === 'ai' ? 'ai-disclosure' : kind;
   const page = (PAGES as Record<string, (typeof PAGES)[string]>)[key] || PAGES['ai-disclosure'];
-  const page = PAGES[kind];
   useEffect(() => { window.scrollTo(0, 0); window.document.title = `HeartSync — ${page.eyebrow}`; }, [page]);
   return (
     <article className="page legal-page">
