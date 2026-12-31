@@ -60,11 +60,12 @@ export function RequireAssurance({ children }: { children: ReactNode }) {
  */
 function DiscoverRoute() {
   const { user, loading } = useAuth();
-  const loc = useLocation();
   if (loading) return <PageLoader />;
   if (!user) return <PublicLayout><Discover /></PublicLayout>;
   if (!user.ageVerified) {
-    return <Navigate to={`/assurance?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
+    // The assurance step already returns members to Discover by default, so the
+    // canonical gate URL is used here without a redundant next parameter.
+    return <Navigate to="/assurance" replace />;
   }
   return <AppShell><Discover /></AppShell>;
 }
