@@ -53,6 +53,22 @@ export function RequireAssurance({ children }: { children: ReactNode }) {
   return <AppShell>{children}</AppShell>;
 }
 
+/**
+ * Discover is a public catalogue for guests, but once an account is signed in the
+ * whole app experience is gated: unassured members are sent to the age-assurance
+ * step, and assured members get the authenticated shell (no "Sign in" header).
+ */
+function DiscoverRoute() {
+  const { user, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <PageLoader />;
+  if (!user) return <PublicLayout><Discover /></PublicLayout>;
+  if (!user.ageVerified) {
+    return <Navigate to={`/assurance?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
+  }
+  return <AppShell><Discover /></AppShell>;
+}
+
 export default function App() {
   return (
     <Suspense fallback={<PageLoader />}>
@@ -60,7 +76,7 @@ export default function App() {
         <Route path="/" element={<><PublicHeader /><Landing /><PublicFooter /></>} />
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/register" element={<Auth mode="register" />} />
-        <Route path="/discover" element={<><PublicHeader /><Discover /><PublicFooter /></>} />
+        <Route path="/discover" element={<DiscoverRoute />} />
         <Route path="/discover/:slug" element={<RequireAssurance><PersonaDetail /></RequireAssurance>} />
         <Route path="/assurance" element={<RequireAuth><Assurance /></RequireAuth>} />
         <Route path="/messages" element={<RequireAssurance><Messages /></RequireAssurance>} />
