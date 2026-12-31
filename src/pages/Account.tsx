@@ -29,7 +29,7 @@ export default function Account() {
   const [pw, setPw] = useState({ current: '', next: '', confirm: '' });
   const [pwError, setPwError] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
-  const [exportData, setExportData] = useState<string>('');
+  const [exportJson, setExportJson] = useState<string>('');
 
   useEffect(() => {
     api<AccountData>('/api/account').then((d) => { setData(d); setName(d.user.displayName); })
@@ -71,17 +71,17 @@ export default function Account() {
     } catch (e: any) { setNotice({ tone: 'warn', text: e.message || 'Could not unblock.' }); }
   }
 
-  async function exportData() {
-    setExportData('');
+  async function loadExport() {
+    setExportJson('');
     setShowExport(true);
     try {
       const r = await api<Record<string, unknown>>('/api/account/export');
-      setExportData(JSON.stringify(r, null, 2));
-    } catch (e: any) { setExportData(`Could not export data: ${e.message || 'unknown error'}`); }
+      setExportJson(JSON.stringify(r, null, 2));
+    } catch (e: any) { setExportJson(`Could not export data: ${e.message || 'unknown error'}`); }
   }
 
   function downloadExport() {
-    const blob = new Blob([exportData], { type: 'application/json' });
+    const blob = new Blob([exportJson], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = 'heartsync-export.json'; a.click();
@@ -224,7 +224,7 @@ export default function Account() {
           <h3><IconInfo size={18} /> Privacy & data</h3>
           <p>Download a copy of your account data and conversations at any time.</p>
           <div className="btn-row">
-            <button className="btn btn-sm btn-outline" onClick={exportData}>Export my data</button>
+            <button className="btn btn-sm btn-outline" onClick={loadExport}>Export my data</button>
             <button className="btn btn-sm btn-outline" onClick={() => setShowExport(true)}>View export</button>
           </div>
           <hr className="divider" />
@@ -236,12 +236,12 @@ export default function Account() {
 
       {showExport && (
         <Modal title="Your data export" subtitle="Everything HeartSync holds about your account" onClose={() => setShowExport(false)}>
-          {exportData ? (
+          {exportJson ? (
             <>
               <div className="btn-row">
                 <button className="btn btn-sm" onClick={downloadExport}>Download JSON</button>
               </div>
-              <pre className="export-pre">{exportData}</pre>
+              <pre className="export-pre">{exportJson}</pre>
             </>
           ) : <div className="page-center small"><Spinner small /> Preparing export…</div>}
         </Modal>

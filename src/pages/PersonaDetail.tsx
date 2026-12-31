@@ -159,16 +159,16 @@ export default function PersonaDetail() {
             </div>
 
             <div className="profile-lists">
-              <div><h4>She lights up for</h4><ul>{p.loves.map((l, i) => <li key={i}>{l}</li>)}</ul></div>
-              <div><h4>She'll gently push back on</h4><ul>{p.dislikes.map((l, i) => <li key={i}>{l}</li>)}</ul></div>
-              <div><h4>Small quirks</h4><ul>{p.quirks.map((l, i) => <li key={i}>{l}</li>)}</ul></div>
+              <div><h4>She lights up for</h4><ul>{(p.loves || []).map((l, i) => <li key={i}>{l}</li>)}</ul></div>
+              <div><h4>She'll gently push back on</h4><ul>{(p.dislikes || []).map((l, i) => <li key={i}>{l}</li>)}</ul></div>
+              <div><h4>Small quirks</h4><ul>{(p.quirks || []).map((l, i) => <li key={i}>{l}</li>)}</ul></div>
             </div>
 
             <div className="starters">
               <h3><IconHeart size={18} /> Conversation starters</h3>
               <p>Pick one to open the chat with {p.name} — she'll reply right away.</p>
               <div className="starter-grid">
-                {p.starters.map((s) => (
+                {(p.starters || []).map((s) => (
                   <button key={s} className="starter" disabled={starting || blocked} onClick={() => startConversation(s)}>
                     <span>{s}</span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

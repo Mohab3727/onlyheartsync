@@ -67,11 +67,11 @@ export default function App() {
         <Route path="/messages/:id" element={<RequireAssurance><Messages /></RequireAssurance>} />
         <Route path="/upgrade" element={<><PublicHeader /><Upgrade /><PublicFooter /></>} />
         <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
-        <Route path="/safety" element={<PublicLayout><Legal page="safety" /></PublicLayout>} />
-        <Route path="/privacy" element={<PublicLayout><Legal page="privacy" /></PublicLayout>} />
-        <Route path="/terms" element={<PublicLayout><Legal page="terms" /></PublicLayout>} />
-        <Route path="/ai-disclosure" element={<PublicLayout><Legal page="ai" /></PublicLayout>} />
-        <Route path="/support" element={<PublicLayout><Legal page="support" /></PublicLayout>} />
+        <Route path="/safety" element={<PublicLayout><Legal kind="safety" /></PublicLayout>} />
+        <Route path="/privacy" element={<PublicLayout><Legal kind="privacy" /></PublicLayout>} />
+        <Route path="/terms" element={<PublicLayout><Legal kind="terms" /></PublicLayout>} />
+        <Route path="/ai-disclosure" element={<PublicLayout><Legal kind="ai-disclosure" /></PublicLayout>} />
+        <Route path="/support" element={<PublicLayout><Legal kind="support" /></PublicLayout>} />
         <Route path="*" element={<PublicLayout><NotFound /></PublicLayout>} />
       </Routes>
     </Suspense>

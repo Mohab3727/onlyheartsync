@@ -57,7 +57,7 @@ export default function Messages() {
       .then((r) => {
         if (!alive) return;
         setThread(r); setMessages(r.messages); setBlocked(r.blocked);
-        setList((prev) => prev?.map((c) => (c.id === id ? { ...c, unread: 0 } : c)) || prev);
+        setList((prev) => (prev ? prev.map((c) => (c.id === id ? { ...c, unread: 0 } : c)) : prev));
       })
       .catch((e) => {
         if (!alive) return;

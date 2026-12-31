@@ -64,6 +64,18 @@ const PAGES: Record<string, { title: string; eyebrow: string; updated: string; b
       ] }
     ]
   },
+  support: {
+    eyebrow: 'Support', title: 'Support & Help', updated: 'December 2026',
+    body: [
+      { h: 'Common questions', p: [
+        'Why do I need to verify my age? HeartSync is strictly adults-only. Before profiles unlock we require an on-device document-assisted check that goes beyond a self-declared confirmation.',
+        'Which engine replies to me? Each conversation header shows whether the reply came from the connected cloud AI provider or HeartSync’s built-in personality engine. Both are AI characters.',
+        'How do I block or report a character? Use the shield and lock buttons at the top of any conversation, or the options on any profile. Reports receive a reference number you can track in your account.',
+        'How do I delete my data? Account → Privacy & data lets you export everything or permanently delete your account.'
+      ] },
+      { h: 'Contact', p: ['Email support@heartsync.app. For safety reports include the reference number shown after you submit a report.'] }
+    ]
+  },
   'ai-disclosure': {
     eyebrow: 'AI Disclosure', title: 'How HeartSync’s AI works', updated: 'December 2026',
     body: [
@@ -81,7 +93,9 @@ const PAGES: Record<string, { title: string; eyebrow: string; updated: string; b
   }
 };
 
-export default function Legal({ kind }: { kind: keyof typeof PAGES }) {
+export default function Legal({ kind }: { kind: string }) {
+  const key = kind === 'ai' ? 'ai-disclosure' : kind;
+  const page = (PAGES as Record<string, (typeof PAGES)[string]>)[key] || PAGES['ai-disclosure'];
   const page = PAGES[kind];
   useEffect(() => { window.scrollTo(0, 0); window.document.title = `HeartSync — ${page.eyebrow}`; }, [page]);
   return (
